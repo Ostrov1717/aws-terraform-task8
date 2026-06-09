@@ -7,22 +7,12 @@ data "aws_vpc" "main" {
 
 data "aws_subnet" "public_a" {
   vpc_id     = data.aws_vpc.main.id
-  cidr_block = "10.0.1.0/24"
+  cidr_block = var.subnet1_public_cidr
 }
 
 data "aws_subnet" "public_b" {
   vpc_id     = data.aws_vpc.main.id
-  cidr_block = "10.0.3.0/24"
-}
-
-data "aws_subnet" "private_a" {
-  vpc_id     = data.aws_vpc.main.id
-  cidr_block = "10.0.2.0/24"
-}
-
-data "aws_subnet" "private_b" {
-  vpc_id     = data.aws_vpc.main.id
-  cidr_block = "10.0.4.0/24"
+  cidr_block = var.subnet2_public_cidr
 }
 
 data "aws_security_group" "ssh_inbound" {
@@ -40,10 +30,30 @@ data "aws_security_group" "lb_http_inbound" {
   vpc_id = data.aws_vpc.main.id
 }
 
+data "aws_ami" "amazon_linux_2023" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-x86_64"]
+  }
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
 resource "aws_launch_template" "app" {
   name          = var.aws_launch_template_name
-  image_id      = "ami-06422669907866d20"
-  instance_type = "t3.micro"
+  image_id      = data.aws_ami.amazon_linux_2023.id
+  instance_type = var.instance_type
   key_name      = var.key_name
 
   iam_instance_profile {
@@ -69,6 +79,7 @@ resource "aws_launch_template" "app" {
     tags = {
       Terraform = "true"
       Project   = var.project_id
+      Name      = "${var.project_id}-instance"
     }
   }
 

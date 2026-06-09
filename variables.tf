@@ -1,7 +1,6 @@
 variable "aws_region" {
   description = "AWS region where resources will be created"
   type        = string
-  default     = "eu-west-1"
 }
 
 variable "project_id" {
@@ -51,5 +50,20 @@ variable "aws_asg_name" {
 
 variable "load_balancer" {
   description = "Name of the Application Load Balancer"
+  type        = string
+}
+
+variable "subnet1_public_cidr" {
+  description = "CIDR block for the first public subnet"
+  type        = string
+}
+
+variable "subnet2_public_cidr" {
+  description = "CIDR block for the second public subnet"
+  type        = string
+}
+
+variable "instance_type" {
+  description = "EC2 instance type to be used for the web server"
   type        = string
 }
